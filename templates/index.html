@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wizraven — Network Lab</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+<!-- ── Header ── -->
+<header>
+  <div class="header-left">
+    <div class="logo">
+      <span class="logo-icon">⚡</span>
+      <span class="logo-text">Wizraven</span>
+      <span class="logo-tag">BETA</span>
+    </div>
+    <nav class="nav-links">
+      <a href="#" class="nav-link active">Lab</a>
+      <a href="#" class="nav-link">Leaderboard</a>
+      <a href="#" class="nav-link">Docs</a>
+    </nav>
+  </div>
+  <div class="header-right">
+    <div class="xp-badge">
+      <span class="xp-icon">🏆</span>
+      <span id="xp-count">0 XP</span>
+    </div>
+    <div class="user-badge">Vanitha S.</div>
+  </div>
+</header>
+
+<!-- ── Main Layout ── -->
+<main>
+
+  <!-- ── Left: Levels + Knowledge Chat ── -->
+  <aside class="sidebar">
+
+    <!-- Levels -->
+    <div class="panel levels-panel">
+      <div class="panel-header">
+        <span class="panel-icon">🎯</span> Levels
+      </div>
+      <div class="levels-list">
+        <div class="level-item active" data-scenario="basic-routing" onclick="loadScenario('basic-routing')">
+          <div class="level-num">01</div>
+          <div class="level-info">
+            <div class="level-title">Static Routing</div>
+            <div class="level-sub">ip route · routing table</div>
+          </div>
+          <div class="level-badge unlocked">ACTIVE</div>
+        </div>
+        <div class="level-item locked" data-scenario="ospf-lab" onclick="loadScenario('ospf-lab')">
+          <div class="level-num">02</div>
+          <div class="level-info">
+            <div class="level-title">OSPF</div>
+            <div class="level-sub">area 0 · neighbors</div>
+          </div>
+          <div class="level-badge">🔒</div>
+        </div>
+        <div class="level-item locked" data-scenario="acl-lab" onclick="loadScenario('acl-lab')">
+          <div class="level-num">03</div>
+          <div class="level-info">
+            <div class="level-title">ACLs</div>
+            <div class="level-sub">permit · deny · filtering</div>
+          </div>
+          <div class="level-badge">🔒</div>
+        </div>
+        <div class="level-item locked coming">
+          <div class="level-num">04</div>
+          <div class="level-info">
+            <div class="level-title">VLANs</div>
+            <div class="level-sub">trunk · inter-VLAN routing</div>
+          </div>
+          <div class="level-badge">SOON</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Knowledge Chat -->
+    <div class="panel chat-panel">
+      <div class="panel-header">
+        <span class="panel-icon">🤖</span> Ask Wiz
+        <span class="wiz-status">● online</span>
+      </div>
+      <div class="chat-messages" id="chat-messages">
+        <div class="msg assistant">
+          <div class="msg-avatar">W</div>
+          <div class="msg-bubble">
+            Hey! I'm <strong>Wiz</strong>, your networking mentor. Ask me anything — subnetting, OSPF, BGP, ACLs, or how to approach the level on the right. 🚀
+          </div>
+        </div>
+      </div>
+      <div class="chat-input-row">
+        <input type="text" id="chat-input" placeholder="Ask about networking..." autocomplete="off" />
+        <button onclick="sendChat()" id="chat-btn">Send</button>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- ── Right: Game Terminal ── -->
+  <section class="game-panel">
+
+    <!-- Scenario Header -->
+    <div class="scenario-header" id="scenario-header">
+      <div class="scenario-meta">
+        <span class="scenario-level" id="scenario-level">Level 1</span>
+        <span class="scenario-title" id="scenario-title">Static Routing</span>
+      </div>
+      <div class="scenario-objective" id="scenario-objective">
+        Add a static route on R1 so PC1 can reach PC2's network (10.0.3.0/24)
+      </div>
+      <div class="scenario-topology" id="scenario-topology">
+        PC1(10.0.1.2) ─── [Gi0/0:10.0.1.1/24] R1 [Gi0/1:10.0.2.1/24] ─── R2 ─── PC2(10.0.3.2)
+      </div>
+      <div class="scenario-actions">
+        <button class="btn-hint" onclick="sendHint()">💡 Hint</button>
+        <button class="btn-check" onclick="checkWork()">✅ Check Work</button>
+        <button class="btn-reset" onclick="resetGame()">↺ Reset</button>
+      </div>
+    </div>
+
+    <!-- Terminal -->
+    <div class="terminal-wrap">
+      <div class="terminal-bar">
+        <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+        <span class="terminal-title">router@wizraven ~ Cisco IOS Simulator</span>
+        <span class="terminal-model" id="terminal-model">gpt-oss-120b · Cerebras</span>
+      </div>
+      <div class="terminal-body" id="terminal-body">
+        <div class="terminal-line dim">Initializing router simulation...</div>
+      </div>
+      <div class="terminal-input-row">
+        <span class="terminal-prompt">&gt;&gt;</span>
+        <input type="text" id="terminal-input" class="terminal-input"
+               placeholder="type a Cisco IOS command..."
+               autocomplete="off" spellcheck="false" />
+        <button class="terminal-send" onclick="sendCommand()">⏎</button>
+      </div>
+    </div>
+
+    <!-- Progress bar -->
+    <div class="progress-bar-wrap">
+      <div class="progress-label">Level Progress</div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+      <div class="progress-pct" id="progress-pct">0%</div>
+    </div>
+
+  </section>
+</main>
+
+<!-- ── Success Modal ── -->
+<div class="modal-overlay" id="success-modal" style="display:none">
+  <div class="modal">
+    <div class="modal-icon">🎉</div>
+    <div class="modal-title">Level Complete!</div>
+    <div class="modal-body" id="modal-body">You've successfully configured static routing on R1.</div>
+    <div class="modal-xp">+100 XP earned</div>
+    <div id="modal-box-status" style="display:none;font-size:13px;color:#94a3b8;margin-bottom:16px;"></div>
+    <button class="modal-btn" onclick="nextLevel()">Next Level →</button>
+  </div>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
